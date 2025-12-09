@@ -1,14 +1,41 @@
-import React from "react";
+import React, {useState} from "react";
 import {
   Box,
   TextField,
   Button,
   Typography,
   Paper,
+  CircularProgress
 } from "@mui/material";
 import { motion } from "framer-motion";
+import axios from "axios"
+import { useNavigate } from "react-router-dom";
 
 const Register = () => {
+  const navigate =useNavigate();
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
+  const [address, setAddress] = useState('')
+  const [loading, setLoading] = useState('')
+  const [error, setError] = useState('')
+const payload ={firstName, lastName, email, password, address, phoneNumber}
+const handleRegister = async (e) =>{
+  e.preventDefault()
+  setLoading(true)
+  setError('')
+  try{
+    const res= await axios.post('https://students-learning-api.onrender.com/api/auth',payload)
+    console.log(res)
+navigate('/')
+} catch(error){
+  console.error(error.response.data.error)
+  setError(error.response.data.error)
+  setLoading(false)
+}
+}
   return (
     <Box
       sx={{
@@ -41,14 +68,16 @@ const Register = () => {
             fontWeight="bold"
             sx={{ mb: 3, color: "#0d47a1", textAlign: "center" }}
           >
-            Create Account
+           {error ? error: 'Create Account'}
           </Typography>
 
-          <form>
+          <form onSubmit={handleRegister}>
             <TextField
               fullWidth
               label="First Name"
               name="firstName"
+              value={firstName}
+              onChange={(e)=> setFirstName(e.target.value)}
               sx={{ mb: 2 }}
               required
             />
@@ -57,6 +86,8 @@ const Register = () => {
               fullWidth
               label="Last Name"
               name="lastName"
+              value={lastName}
+              onChange={(e)=> setLastName(e.target.value)}
               sx={{ mb: 2 }}
               required
             />
@@ -66,6 +97,8 @@ const Register = () => {
               label="Email"
               name="email"
               type="email"
+              value={email}
+              onChange={(e)=> setEmail(e.target.value)}
               sx={{ mb: 2 }}
               required
             />
@@ -75,6 +108,8 @@ const Register = () => {
               label="Password"
               name="password"
               type="password"
+              value={password}
+              onChange={(e)=>setPassword(e.target.value)}
               sx={{ mb: 2 }}
               required
             />
@@ -83,6 +118,8 @@ const Register = () => {
               fullWidth
               label="Phone Number"
               name="phoneNumber"
+              value={phoneNumber}
+              onChange={(e)=> setPhoneNumber(e.target.value)}
               sx={{ mb: 2 }}
             />
 
@@ -90,6 +127,8 @@ const Register = () => {
               fullWidth
               label="Address"
               name="address"
+              value={address}
+              onChange={(e)=> setAddress(e.target.value)}
               sx={{ mb: 3 }}
             />
 
@@ -110,7 +149,7 @@ const Register = () => {
                 },
               }}
             >
-              Register
+              {loading? <CircularProgress size={24} color="inherit" />: "Register"}
             </Button>
           </form>
 

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   TextField,
@@ -12,8 +12,9 @@ import { Visibility, VisibilityOff, LockOutlined } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import axios from 'axios'
 import {  useNavigate } from "react-router-dom";
+import Dashboard from './Dashboarder/Dashboard';
 
-const Login = () => {
+const Login = ({ onLoginSuccess }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState("")
@@ -23,6 +24,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
+    
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -36,10 +38,9 @@ const Login = () => {
           password,
         }
       );
-
       setSuccess("Login successful!");
       console.log("Response:", response.data);
-      navigate('/dashboard')
+      // navigate('/dashboard')
       
 
       // Example: save token
@@ -50,6 +51,9 @@ const Login = () => {
         localStorage.setItem('user', JSON.stringify(user));
       }
       console.log("User data stored in localStorage:",localStorage.getItem("user"));
+      onLoginSuccess();     // let App.js know the user is authenticated
+      // setIsAuthenticated(true);
+      navigate('/home')
     } catch (err) {
       console.error(err);
       if (err.response) {
@@ -57,6 +61,7 @@ const Login = () => {
         setError(err.response.data.message || "Login failed!");
       } else {
         setError("Network error, try again.");
+        navigate('/')
       }
     }
 
@@ -65,26 +70,12 @@ const Login = () => {
 
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        width: "100%",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        background: "linear-gradient(135deg, #1565c0, #42a5f5)",
-        backgroundRepeat: "no-repeat",
-        backgroundSize: "cover",
-        backgroundAttachment: "fixed",
-        marginLeft: "auto",
-        marginRight: "auto",
-        p: 2,
-      }}
-    >
+    <div className="login-overlay">
       <motion.div
+      className="login-panel"
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        transition={{ duration: 3, ease: "easeOut" }}
         style={{
           display: "flex",
           justifyContent: "center",
@@ -131,8 +122,14 @@ const Login = () => {
             fontWeight="bold"
             sx={{ mb: 3, color: "#0d47a1" }}
           >
-            Welcome Back
+            Login Required
           </Typography>
+
+          {error && (
+            <Typography color="error" sx={{ mb: 2 }}>
+              {error}
+            </Typography>
+          )}
 
           {/* Email Input */}
           <TextField
@@ -141,11 +138,7 @@ const Login = () => {
             type="email"
             value={email}
              onChange={(e) => setEmail(e.target.value)}
-            variant="outlined"
-            sx={{
-              mb: 2,
-              "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-            }}
+            
           />
 
           {/* Password Input */}
@@ -176,6 +169,7 @@ const Login = () => {
             fullWidth
             variant="contained"
             onClick={handleLogin}
+            disabled={loading}
             size="large"
             sx={{
               py: 1.4,
@@ -184,13 +178,11 @@ const Login = () => {
               textTransform: "none",
               fontSize: "1rem",
               background: "linear-gradient(135deg, #1976d2, #0d47a1)",
-              boxShadow: "0 6px 25px rgba(13, 71, 161, 0.4)",
-              "&:hover": {
-                background: "linear-gradient(135deg, #1565c0, #0d47a1)",
-              },
+              
+             
             }}
           >
-            Login
+             {loading ? "Logging in..." : "Login"}     {/* Login */}
           </Button>
 
           {/* Footer Text */}
@@ -199,7 +191,7 @@ const Login = () => {
             sx={{ mt: 3, color: "text.secondary", textAlign: "center" }}
           >
             Don’t have an account?{" "}
-            <a
+            {/* <a
               href="/register"
               style={{
                 color: "#1976d2",
@@ -208,11 +200,21 @@ const Login = () => {
               }}
             >
               Sign up
-            </a>
+            </a> */}
+            <span
+              onClick={() => navigate("/register")}
+              style={{
+                color: "#1976d2",
+                fontWeight: "bold",
+                cursor: "pointer",
+              }}
+            >
+              Sign Up
+            </span>
           </Typography>
         </Paper>
       </motion.div>
-    </Box>
+      </div>
   );
 };
 

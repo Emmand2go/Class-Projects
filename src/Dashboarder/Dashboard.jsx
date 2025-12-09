@@ -4,6 +4,7 @@ import Sidebar from './Sidebar';
 import './Dashboard.css'
 
 
+
 const studentData = {
   basicInfo: {
     fullName: 'John Doe',
@@ -49,6 +50,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const title = user?.gender?.toLowerCase() === "female" ? "Ms." : "Mr.";
   const { basicInfo, contactInfo, academicInfo, schoolRecords, additionalInfo } = studentData;
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
 
   useEffect(() => {
     // Retrieve user data from localStorage
@@ -69,9 +71,12 @@ const Dashboard = () => {
   };
 
   const handleLogout = () => {
-    // Remove the user and token from localStorage
+    setIsAuthenticated(false);
     localStorage.removeItem('user');
     navigate('/'); // Or use window.location.href for non-React Router projects
+    // Remove the user and token from localStorage
+    
+    
   };
 
   return (
